@@ -14,7 +14,7 @@ account_sid = os.environ.get("ACCOUNT_SID")
 auth_token =  os.environ.get("AUTH_TOKEN")
 
 Stock_api = os.environ.get("STOCK_API")
-News_api = "d8ed8a9eb52942618c70a039e601b818"
+News_api = os.environ.get("NEWS_API")
 stock_params ={
     "function":"TIME_SERIES_DAILY",
     "symbol":STOCK ,
