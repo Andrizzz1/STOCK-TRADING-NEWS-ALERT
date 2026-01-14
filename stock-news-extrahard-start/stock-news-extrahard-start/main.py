@@ -32,34 +32,48 @@ yesterday_price = float(time_series[dates[0]]["4. close"])
 dayBefore_price = float(time_series[dates[1]]["4. close"])
 print(yesterday_price)
 print(dayBefore_price)
-percentage_change = ((yesterday_price - dayBefore_price) /dayBefore_price ) * 100
-print(percentage_change)
-if percentage_change > 5:
-    print("Get News")
+difference = yesterday_price - dayBefore_price
+if difference > 0:
+    arrow = "🔺"
+else:
+    arrow = "🔻"
 
+percentage_change = abs(((yesterday_price - dayBefore_price) /dayBefore_price ) * 100)
+print(percentage_change)
+if percentage_change > 1:
 ## STEP 2: Use https://newsapi.org
 # Instead of printing ("Get News"), actually get the first 3 news pieces for the COMPANY_NAME. 
-NewsEndPoint = "https://newsapi.org/v2/everything"
-News_params ={
-    "apiKey" :News_api,
-    "q": COMPANY_NAME,
-    "from": dates[0],
-    "to":dates[2],
-    "sortBy": "publishedAt",
+    NewsEndPoint = "https://newsapi.org/v2/everything"
+    News_params ={
+        "apiKey" :News_api,
+        "q": COMPANY_NAME,
+        "from": dates[0],
+        "to":dates[2],
+        "sortBy": "publishedAt",
 
-}
+    }
 
-News_get_data = requests.get(NewsEndPoint, params=News_params)
-News_get_data.raise_for_status()
-News_data = News_get_data.json()
+    News_get_data = requests.get(NewsEndPoint, params=News_params)
+    News_get_data.raise_for_status()
+    News_data = News_get_data.json()
+    New_list = News_data["articles"][:3] #gets the the first 3
 
-news_list = list(News_data["articles"])
-print(news_list)
+
 
 ## STEP 3: Use https://www.twilio.com
 # Send a seperate message with the percentage change and each article's title and description to your phone number. 
-
-    
+    for i in range(len(New_list)):
+        client = Client(account_sid, auth_token)
+        message = client.messages \
+            .create(
+                body=f"{STOCK}: {arrow}{round(percentage_change)}%\nHeadline:{New_list[i]['title']} \nBrief:{New_list[i]['description']}",
+                from_="whatsapp:+14155238886",
+                to ="whatsapp:+639194021254"
+            )
+        
+        print(message.status)
+            
+        
 #Optional: Format the SMS message like this: 
 """
 TSLA: 🔺2%
